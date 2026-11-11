@@ -85,8 +85,8 @@ public class CbusNodeEventManagerTest {
         CanReply wrack = new CanReply(0x12);
         wrack.setNumDataElements(3);
         wrack.setElement(0, CbusConstants.CBUS_WRACK);
-        wrack.setElement(1, 0x1C); // Node 7423
-        wrack.setElement(2, 0xFF); // Node 7423
+        wrack.setElement(1, 0x1F); // Node 7961, the node being taught
+        wrack.setElement(2, 0x19); // Node 7961
 
         nodeToEdit.getCanListener().reply(wrack);
 

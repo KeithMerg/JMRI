@@ -307,7 +307,10 @@ public class CbusNodeCanListener implements jmri.jmrix.can.CanListener {
                 break;
         }
         
-        if ( _node.getNodeEventManager().TEACH_OUTSTANDING_EVS ) {
+        // WRACK and CMDERR carry the node number of the module sending them: only
+        // this node's answer moves its teach on, not one from another module
+        // in learn mode at the same time, nor one to another tool on the bus.
+        if ( _node.getNodeEventManager().TEACH_OUTSTANDING_EVS && nn == _node.getNodeNumber() ) {
             if ( opc == CbusConstants.CBUS_WRACK ) {
                 // cancel timer
                 _node.getNodeTimerManager().clearsendEditEvTimeout();

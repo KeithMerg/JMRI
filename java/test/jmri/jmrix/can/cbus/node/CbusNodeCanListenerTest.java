@@ -128,6 +128,56 @@ public class CbusNodeCanListenerTest {
     }
 
     /**
+     * A WRACK carries the node number of the module that sends it. While this
+     * node is being taught, a WRACK from another module, for example one in
+     * learn mode for another tool, does not move this node's teach on.
+     */
+    @Test
+    public void testTeachWaitsForWrackFromNodeBeingTaught() {
+
+        // MERG CANACC8, module type 5, 2 event variables per event, 3 NVs
+        nodeToEdit.getNodeParamManager().setParameters(new int[]{8,165,2,5,4,2,3,7,8});
+        CbusNodeConstants.setTraits(nodeToEdit);
+
+        CbusNodeEvent ev = new CbusNodeEvent(memo, 123, 456, 7961, -1, 2);
+        ev.setEvArr(new int[]{1,255});
+        ArrayList<CbusNodeEvent> list = new ArrayList<>();
+        list.add(ev);
+        nodeToEdit.getNodeEventManager().sendNewEvSToNode(list);
+        JUnitUtil.waitFor(()->{ return(tcis.outbound.size()>1); }, "NNLRN and first EVLRN sent");
+        assertEquals( "[5f8] D2 00 7B 01 C8 01 01",
+            tcis.outbound.elementAt(tcis.outbound.size() - 1).toString(), "Learn event n123 e456 evar1 val 1");
+
+        CanMessage mLearn = new CanMessage(tcis.getCanid());
+        mLearn.setNumDataElements(3);
+        mLearn.setElement(0, CbusConstants.CBUS_NNLRN);
+        mLearn.setElement(1, 0x1F); // node 7961
+        mLearn.setElement(2, 0x19); // node 7961
+        nodeToEdit.getCanListener().message(mLearn);
+        assertTrue( nodeToEdit.getNodeInLearnMode(), "node in learn mode after NNLRN sent");
+        int sent = tcis.outbound.size();
+
+        CanReply otherWrack = new CanReply(0x12);
+        otherWrack.setNumDataElements(3);
+        otherWrack.setElement(0, CbusConstants.CBUS_WRACK);
+        otherWrack.setElement(1, 0x1C); // node 7423
+        otherWrack.setElement(2, 0xFF); // node 7423
+        nodeToEdit.getCanListener().reply(otherWrack);
+        assertEquals( sent, tcis.outbound.size(), "another node's WRACK sends nothing");
+        assertTrue( nodeToEdit.getNodeEventManager().TEACH_OUTSTANDING_EVS, "teach still waiting");
+
+        CanReply wrack = new CanReply(0x12);
+        wrack.setNumDataElements(3);
+        wrack.setElement(0, CbusConstants.CBUS_WRACK);
+        wrack.setElement(1, 0x1F); // node 7961
+        wrack.setElement(2, 0x19); // node 7961
+        nodeToEdit.getCanListener().reply(wrack);
+        JUnitUtil.waitFor(()->{ return(tcis.outbound.size()>sent); }, "next EVLRN sent");
+        assertEquals( "[5f8] D2 00 7B 01 C8 02 FF",
+            tcis.outbound.elementAt(tcis.outbound.size() - 1).toString(), "Learn event n123 e456 evar2 val 255");
+    }
+
+    /**
      * EVLRNI Frame is NN NN EN EN EN# EV# EVval,
      * the event variable index is a single byte.
      */
