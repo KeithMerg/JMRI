@@ -15,6 +15,14 @@ public class CanReplyTest extends CanMRCommonTestBase {
     private CanReply msg = null;
 
     @Test
+    public void testMaxSizeIsTheEightBytesHeld() {
+        CanReply m = new CanReply(new int[]{1, 2, 3, 4, 5, 6, 7, 8});
+        Assert.assertEquals("a CAN frame holds 8 data bytes", 8, m.maxSize());
+        Assert.assertEquals(8, m.getNumDataElements());
+        Assert.assertEquals(8, m.getElement(7));
+    }
+
+    @Test
     public void testCopyCtor() {
         CanReply m1 = new CanReply();
         m1.setExtended(true);

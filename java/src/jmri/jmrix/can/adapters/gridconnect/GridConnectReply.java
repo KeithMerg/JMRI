@@ -35,8 +35,8 @@ public class GridConnectReply extends AbstractMRReply {
      * Creates a new instance of GridConnectReply.
      */
     public GridConnectReply() {
+        // the data array, of maxSize() = MAXLEN, is made by the super constructor
         _nDataChars = 0;
-        _dataChars = new int[MAXLEN];
     }
 
     /**

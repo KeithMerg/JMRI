@@ -25,11 +25,21 @@ public class CanReply extends AbstractMRReply implements CanMutableFrame {
      * Create a new CanReply
      */
     public CanReply() {
+        // the data array, of maxSize(), is made by the super constructor
         _isExtended = false;
         _isRtr = false;
         _nDataChars = 8;
         super.setBinary(true);
-        _dataChars = new int[8];
+    }
+
+    /**
+     * A CAN frame holds at most 8 data bytes.
+     *
+     * @return 8
+     */
+    @Override
+    public int maxSize() {
+        return 8;
     }
 
     /**
