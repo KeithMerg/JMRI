@@ -281,18 +281,18 @@ abstract public class AbstractMRMessage extends AbstractMessage {
 
     @Override
     public String toString() {
-        String s = "";
+        StringBuilder sb = new StringBuilder(_isBinary ? _nDataChars * 3 : _nDataChars);
         for (int i = 0; i < _nDataChars; i++) {
             if (_isBinary) {
                 if (i != 0) {
-                    s += " ";
+                    sb.append(' ');
                 }
-                s = StringUtil.appendTwoHexFromInt(_dataChars[i] & 255, s);
+                sb.append(StringUtil.twoHexFromInt(_dataChars[i] & 255));
             } else {
-                s += (char) _dataChars[i];
+                sb.append((char) _dataChars[i]);
             }
         }
-        return s;
+        return sb.toString();
     }
 
     protected String sourceLetter = "S";

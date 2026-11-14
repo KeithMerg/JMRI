@@ -56,7 +56,7 @@ public class GridConnectMessage extends AbstractMRMessage {
         int offset = isExtended() ? 11 : 6;
         setElement(offset + m.getNumDataElements() * 2, ';');
         setNumDataElements(offset + 1 + m.getNumDataElements() * 2);
-        log.debug("encoded as {}", this.toString());
+        log.debug("encoded as {}", this);
     }
 
     /**

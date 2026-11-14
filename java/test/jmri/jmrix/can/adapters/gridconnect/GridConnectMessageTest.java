@@ -21,6 +21,24 @@ public class GridConnectMessageTest extends jmri.jmrix.AbstractMessageTestBase {
         Assert.assertEquals("standard format 2 byte", ":S123N12345678;", g.toString());
     }
 
+    @Test
+    public void testNotFormattedWhenNotLogged() {
+        // the frame is turned into a string only for a debug message that is logged
+        int[] calls = {0};
+        CanMessage msg = new CanMessage(0x123);
+        msg.setNumDataElements(1);
+        msg.setElement(0, 0x12);
+        GridConnectMessage counted = new GridConnectMessage(msg) {
+            @Override
+            public String toString() {
+                calls[0]++;
+                return super.toString();
+            }
+        };
+        Assert.assertEquals("not formatted", 0, calls[0]);
+        Assert.assertEquals("formatted when asked", new GridConnectMessage(msg).toString(), counted.toString());
+    }
+
     // :XF00DN;
     @Test
     public void testTwo() {

@@ -46,6 +46,20 @@ public class AbstractMRMessageTest extends AbstractMessageTestBase {
         Assertions.assertNull(msg.getSentListener(), "removed");
     }
 
+    @Test
+    public void testToStringTextAndBinary() {
+        AbstractMRMessage msg = new AbstractMRMessage("ab:1") {
+        };
+        Assertions.assertEquals("ab:1", msg.toString(), "text");
+        msg = new AbstractMRMessage(3) {
+        };
+        msg.setBinary(true);
+        msg.setElement(0, 0x0F);
+        msg.setElement(1, 0xA2);
+        msg.setElement(2, 0x1FF);
+        Assertions.assertEquals("0F A2 FF", msg.toString(), "binary: two hex digits per byte");
+    }
+
     @BeforeEach
     @Override
     public void setUp() {
