@@ -165,11 +165,11 @@ public class CbusConsoleDecodeOptionsPane extends javax.swing.JPanel implements 
         
         StringBuilder output = new StringBuilder();
         
-        appendIfChecked(showarrowsCheckBox, output, Bundle.getMessage((m instanceof CanMessage) ? "CBUS_OUT" : "CBUS_IN"));
-        appendIfChecked(timeCheckBox, output, df.format(new Date()));
+        appendIfChecked(showarrowsCheckBox, output, () -> Bundle.getMessage((m instanceof CanMessage) ? "CBUS_OUT" : "CBUS_IN"));
+        appendIfChecked(timeCheckBox, output, () -> df.format(new Date()));
         
         if (!msg.isExtended() ) {
-            appendIfChecked(showOpcCheckBox,output,CbusOpCodes.decodeopc(m));
+            appendIfChecked(showOpcCheckBox,output,() -> CbusOpCodes.decodeopc(m));
         }
         
         if (msg.isExtended() || showEvNdName.isSelected() ) {
@@ -186,16 +186,16 @@ public class CbusConsoleDecodeOptionsPane extends javax.swing.JPanel implements 
         @Nonnull AbstractMessage m, @Nonnull CanFrame msg){
     
     if (CbusOpCodes.isKnownOpc(m) ) {
-            appendIfChecked(showOpcNameCheckBox,output,Bundle.getMessage("CBUS_" + CbusOpCodes.decodeopc(m)));
-            appendIfChecked(showOpcExtraCheckBox,output,Bundle.getMessage("CTIP_" + CbusOpCodes.decodeopc(m)));
+            appendIfChecked(showOpcNameCheckBox,output,() -> Bundle.getMessage("CBUS_" + CbusOpCodes.decodeopc(m)));
+            appendIfChecked(showOpcExtraCheckBox,output,() -> Bundle.getMessage("CTIP_" + CbusOpCodes.decodeopc(m)));
         }
         
-        appendIfChecked(showAddressCheckBox,output,Bundle.getMessage("addressGrouping",CbusMessage.toAddress(m))); 
+        appendIfChecked(showAddressCheckBox,output,() -> Bundle.getMessage("addressGrouping",CbusMessage.toAddress(m))); 
 
         addPriority(m,msg,output);
-        appendIfChecked(canidCheckBox,output,Bundle.getMessage("CanIDLabel",CbusMessage.getId(m)));                
-        appendIfChecked(showCanCheckBox,output,msg.toString());
-        appendIfChecked(showRtrCheckBox, output, Bundle.getMessage( msg.isRtr() ? "IsRtrFrame" : "IsNotRtrFrame"));
+        appendIfChecked(canidCheckBox,output,() -> Bundle.getMessage("CanIDLabel",CbusMessage.getId(m)));                
+        appendIfChecked(showCanCheckBox,output,() -> msg.toString());
+        appendIfChecked(showRtrCheckBox, output, () -> Bundle.getMessage( msg.isRtr() ? "IsRtrFrame" : "IsNotRtrFrame"));
 
         // complete line and send to console
         output.append("\n");
@@ -239,9 +239,11 @@ public class CbusConsoleDecodeOptionsPane extends javax.swing.JPanel implements 
         }
     }
     
-    private void appendIfChecked( JCheckBox box, StringBuilder output, String toAdd){
+    // the text is worked out only when the option is checked: this runs for
+    // every frame on the bus, and most options are usually off
+    private void appendIfChecked( JCheckBox box, StringBuilder output, java.util.function.Supplier<String> toAdd){
         if (box.isSelected()) {
-           output.append(toAdd).append(" ");
+           output.append(toAdd.get()).append(" ");
         }
     }
     

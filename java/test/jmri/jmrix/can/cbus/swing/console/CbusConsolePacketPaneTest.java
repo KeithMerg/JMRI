@@ -23,6 +23,23 @@ public class CbusConsolePacketPaneTest  {
         
     }
     
+    @Test
+    public void testHiddenPaneFilledWhenShown() throws ReflectiveOperationException {
+        CbusConsolePacketPane t = new CbusConsolePacketPane(mainConsolePane);
+        java.lang.reflect.Field f = CbusConsolePacketPane.class.getDeclaredField("lastRxDataFields");
+        f.setAccessible(true);
+        javax.swing.JTextField[] data = (javax.swing.JTextField[]) f.get(t);
+        t.setVisible(false);
+        jmri.jmrix.can.CanReply r = new jmri.jmrix.can.CanReply(new int[]{0x90, 0x00, 0x01, 0x00, 0x05});
+        t.setLastReceived(r);
+        Assertions.assertEquals("", data[0].getText(), "hidden pane not filled");
+        t.setVisible(true);
+        Assertions.assertEquals("144", data[0].getText(), "filled when shown");
+        Assertions.assertEquals("5", data[4].getText());
+        t.setLastReceived(new jmri.jmrix.can.CanReply(new int[]{0x91, 0x00, 0x01, 0x00, 0x06}));
+        Assertions.assertEquals("145", data[0].getText(), "shown pane filled at once");
+    }
+
     private CanSystemConnectionMemo memo = null;
     private TrafficControllerScaffold tc = null;
     private CbusConsolePane mainConsolePane = null;

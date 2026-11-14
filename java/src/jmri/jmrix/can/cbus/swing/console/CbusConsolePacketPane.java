@@ -189,8 +189,33 @@ public class CbusConsolePacketPane extends JPanel {
     
     }
     
+    private CanReply lastReceived = null;
+
+    /**
+     * Note the last frame received. It is shown at once while this pane is
+     * shown, and when the pane is next shown otherwise: the pane starts
+     * hidden, and filling its fields for every frame cost time on the GUI
+     * thread for nothing.
+     *
+     * @param r the frame
+     */
     protected void setLastReceived(CanReply r) {
-    
+        lastReceived = r;
+        if (isVisible()) {
+            showLastReceived();
+        }
+    }
+
+    @Override
+    public void setVisible(boolean visible) {
+        super.setVisible(visible);
+        if (visible && lastReceived != null) {
+            showLastReceived();
+        }
+    }
+
+    private void showLastReceived() {
+        CanReply r = lastReceived;
         if (rcvdDecimalCheckBox.isSelected()) {
             lastDynPriField.setText(Integer.toString(CbusMessage.getPri(r) / 4));
             lastMinPriField.setText(Integer.toString(CbusMessage.getPri(r) & 3));
