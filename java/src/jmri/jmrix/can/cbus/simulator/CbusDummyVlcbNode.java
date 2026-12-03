@@ -25,6 +25,7 @@ import jmri.jmrix.can.cbus.node.CbusNodeEvent;
  * @author Keith Bruce Copyright (C) 2026
  * @see <a href="https://github.com/SvenRosvall/VLCB-Arduino">VLCB-Arduino</a>
  * @see <a href="https://github.com/spikyian/VLCBlib_PIC">VLCBlib_PIC</a>
+ * @since 5.19.2
  */
 public class CbusDummyVlcbNode extends CbusDummyNode {
 

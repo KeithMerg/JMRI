@@ -15,6 +15,7 @@ import org.openide.util.lookup.ServiceProvider;
  * variables, and the VLCB flag, bit 6, set in the node flags.
  *
  * @author Keith Bruce Copyright (C) 2026
+ * @since 5.19.2
  */
 @ServiceProvider(service = CbusSimulatedModuleProvider.class)
 public class MergVlcb extends CbusSimulatedModuleProvider {

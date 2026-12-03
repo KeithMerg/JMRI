@@ -47,6 +47,7 @@ public class CbusDummyNode extends CbusNode {
      * Simulated nodes which answer differently override this.
      *
      * @return a new listener for this node
+     * @since 5.19.2
      */
     protected CbusDummyNodeCanListener createDummyCanListener(){
         return new CbusDummyNodeCanListener(_memo,this);
@@ -59,6 +60,7 @@ public class CbusDummyNode extends CbusNode {
      *
      * @param r the frame to send
      * @param extraDelay the extra delay in milliseconds
+     * @since 5.19.2
      */
     protected void sendFrame(CanReply r, int extraDelay){
         send.sendWithDelay(r,canListener.getSendIn(),canListener.getSendOut(),canListener.getDelay() + extraDelay);

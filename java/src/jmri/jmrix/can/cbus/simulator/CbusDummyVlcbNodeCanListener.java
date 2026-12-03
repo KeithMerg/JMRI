@@ -11,6 +11,7 @@ import jmri.jmrix.can.cbus.CbusConstants;
  * answers them; every other frame as a CBUS node answers it.
  *
  * @author Keith Bruce Copyright (C) 2026
+ * @since 5.19.2
  */
 public class CbusDummyVlcbNodeCanListener extends CbusDummyNodeCanListener {
 
